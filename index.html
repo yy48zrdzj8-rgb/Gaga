@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Captain ❤️</title>
+<style>
+    /* Full screen setup */
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fad0c4, #ff9a9e);
+        background-size: 400% 400%;
+        animation: gradientBG 20s ease infinite;
+        position: relative;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Main text */
+    h1 {
+        font-size: 3em;
+        color: white;
+        text-align: center;
+        z-index: 10;
+        animation: fadeIn 3s ease forwards;
+        opacity: 0;
+    }
+
+    .heart {
+        display: inline-block;
+        color: red;
+        font-size: 1.2em;
+        margin-left: 10px;
+        animation: heartbeat 1s infinite;
+    }
+
+    @keyframes heartbeat {
+        0%, 100% { transform: scale(1); }
+        25% { transform: scale(1.4); }
+        50% { transform: scale(1); }
+        75% { transform: scale(1.4); }
+    }
+
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+
+    /* Falling hearts */
+    .falling-heart {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: red;
+        clip-path: polygon(50% 0%, 61% 10%, 70% 20%, 80% 35%, 85% 50%, 80% 65%, 70% 80%, 50% 100%, 30% 80%, 20% 65%, 15% 50%, 20% 35%, 30% 20%, 39% 10%);
+        animation: fall linear infinite;
+        opacity: 0.8;
+    }
+
+    @keyframes fall {
+        0% { transform: translateY(-50px) rotate(0deg); opacity:1; }
+        100% { transform: translateY(110vh) rotate(360deg); opacity:0; }
+    }
+
+    /* Sparkles */
+    .sparkle {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.8;
+        animation: sparkleAnim 2s infinite;
+    }
+
+    @keyframes sparkleAnim {
+        0% { transform: translateY(0) scale(1); opacity: 0.8; }
+        50% { transform: translateY(-50px) scale(1.5); opacity: 0.3; }
+        100% { transform: translateY(0) scale(1); opacity: 0.8; }
+    }
+
+    /* Fireworks canvas */
+    canvas {
+        position: absolute;
+        top:0;
+        left:0;
+        width:100%;
+        height:100%;
+        z-index:1;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+
+<h1>Captain, I Love You <span class="heart">❤️</span></h1>
+
+<!-- Background Music -->
+<audio autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Fireworks canvas -->
+<canvas id="fireworks"></canvas>
+
+<script>
+    // Sparkles
+    for(let i=0;i<50;i++){
+        let sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle');
+        sparkle.style.top = Math.random() * window.innerHeight + 'px';
+        sparkle.style.left = Math.random() * window.innerWidth + 'px';
+        sparkle.style.animationDuration = 1 + Math.random() * 2 + 's';
+        document.body.appendChild(sparkle);
+    }
+
+    // Falling hearts continuously
+    function createHeart() {
+        let heart = document.createElement('div');
+        heart.classList.add('falling-heart');
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.animationDuration = 3 + Math.random() * 3 + 's';
+        document.body.appendChild(heart);
+        setTimeout(()=> heart.remove(),6000);
+    }
+    setInterval(createHeart, 300);
+
+    // Fireworks using canvas
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+        constructor(x, y, color){
+            this.x=x; this.y=y;
+            this.color=color;
+            this.radius=2+Math.random()*2;
+            this.velocity={
+                x:(Math.random()-0.5)*5,
+                y:(Math.random()-0.5)*5
+            }
+            this.life=60;
+        }
+        update(){
+            this.x+=this.velocity.x;
+            this.y+=this.velocity.y;
+            this.life--;
+        }
+        draw(){
+            ctx.beginPath();
+            ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+            ctx.fillStyle=this.color;
+            ctx.fill();
+        }
+    }
+
+    let particles=[];
+    function explode(x,y){
+        for(let i=0;i<50;i++){
+            let color = `hsl(${Math.random()*360},100%,50%)`;
+            particles.push(new Particle(x,y,color));
+        }
+    }
+
+    // Auto fireworks randomly
+    setInterval(()=>{
+        let x = Math.random()*window.innerWidth;
+        let y = Math.random()*window.innerHeight/2;
+        explode(x,y);
+    },1000);
+
+    function animate(){
+        ctx.fillStyle='rgba(0,0,0,0.1)';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        particles.forEach((p,i)=>{
+            p.update();
+            p.draw();
+            if(p.life<=0) particles.splice(i,1);
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+</script>
+
+</body>
+</html>
